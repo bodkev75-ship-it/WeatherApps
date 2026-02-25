@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #4facfe;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .weather-card {
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Weather App</h1>
+
+    <div class="search-box">
+        <input type="text" id="locationInput" placeholder="Enter city name">
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <div id="weatherResult" class="weather-card hidden">
+        <h2 id="cityName"></h2>
+        <p id="temperature"></p>
+        <p id="condition"></p>
+        <p id="humidity"></p>
+        <p id="wind"></p>
+    </div>
+
+    <p id="errorMessage" class="error"></p>
+</div>
+
+<script>
+async function getWeather() {
+    const location = document.getElementById("locationInput").value.trim();
+    const resultDiv = document.getElementById("weatherResult");
+    const errorMessage = document.getElementById("errorMessage");
+
+    if (location === "") {
+        errorMessage.textContent = "Please enter a city name.";
+        resultDiv.classList.add("hidden");
+        return;
+    }
+
+    const apiKey = "5dbbc33d0fa444edae4151851261302";
+
+    // IMPORTANT: use https
+    const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("City not found");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("cityName").textContent =
+            `${data.location.name}, ${data.location.country}`;
+
+        document.getElementById("temperature").textContent =
+            `Temperature: ${data.current.temp_c} °C`;
+
+        document.getElementById("condition").textContent =
+            `Condition: ${data.current.condition.text}`;
+
+        document.getElementById("humidity").textContent =
+            `Humidity: ${data.current.humidity}%`;
+
+        document.getElementById("wind").textContent =
+            `Wind Speed: ${data.current.wind_kph} kph`;
+
+        resultDiv.classList.remove("hidden");
+        errorMessage.textContent = "";
+
+    } catch (error) {
+        errorMessage.textContent = "Unable to fetch weather data.";
+        resultDiv.classList.add("hidden");
+    }
+}
+</script>
+
+</body>
+</html>
